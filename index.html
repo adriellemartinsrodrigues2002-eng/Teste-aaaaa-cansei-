@@ -1,1 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 
+<title>Zombie Run - Adrielle & Gabriel</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+
+body{
+  margin:0;
+  overflow:hidden;
+  background:#08050d;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+#menu{
+  width:100%;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  background:
+    radial-gradient(circle at center,#4b1457,#09060d 70%);
+}
+
+.title{
+  margin:0;
+  font-size:clamp(38px,11vw,70px);
+  color:#d85cff;
+  text-shadow:0 0 25px #a000ff;
+  font-weight:900;
+}
+
+.subtitle{
+  color:#bbb;
+  margin:10px 0 35px;
+  font-size:18px;
+}
+
+.choose{
+  margin-bottom:15px;
+  font-size:19px;
+}
+
+.characterChoices{
+  display:flex;
+  gap:15px;
+  width:100%;
+  max-width:500px;
+}
+
+.characterButton{
+  flex:1;
+  padding:20px 10px;
+  border:2px solid #702080;
+  border-radius:18px;
+  background:#160c1c;
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+}
+
+.characterButton:active{
+  transform:scale(.95);
+}
+
+.avatar{
+  display:block;
+  font-size:60px;
+  margin-bottom:8px;
+}
+
+#game{
+  display:none;
+  width:100%;
+  height:100vh;
+  position:relative;
+  overflow:hidden;
+
+  background:
+    linear-gradient(to bottom,transparent 55%,#09070b),
+    radial-gradient(circle at 50% 25%,#512257,#120b18 65%);
+}
+
+#hud{
+  position:absolute;
+  top:12px;
+  left:12px;
+  right:12px;
+  z-index:20;
+  display:flex;
+  justify-content:space-between;
+  font-weight:bold;
+  font-size:15px;
+}
+
+.hudBox{
+  padding:8px 12px;
+  border-radius:10px;
+  background:rgba(0,0,0,.65);
+  border:1px solid #71317f;
+}
+
+#moon{
+  position:absolute;
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background:#eee;
+  box-shadow:0 0 30px white;
+  top:75px;
+  right:15%;
+}
+
+#ground{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:90px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #17121b 0 35px,
+      #211825 35px 38px
+    );
+  border-top:3px solid #48224f;
+}
+
+#player{
+  position:absolute;
+  left:18%;
+  bottom:90px;
+  width:70px;
+  height:80px;
+  font-size:65px;
+  z-index:10;
+}
+
+#zombie{
+  position:absolute;
+  left:1%;
+  bottom:90px;
+  width:70px;
+  height:80px;
+  font-size:65px;
+  z-index:9;
+}
+
+.obstacle{
+  position:absolute;
+  bottom:90px;
+  width:38px;
+  height:50px;
+  background:#69452e;
+  border:3px solid #382018;
+  border-radius:8px;
+  z-index:8;
+}
+
+.obstacle:before{
+  content:"";
+  position:absolute;
+  width:17px;
+  height:17px;
+  background:#805538;
+  left:7px;
+  top:7px;
+  border-radius:50%;
+}
+
+#message{
+  position:absolute;
+  top:75px;
+  left:0;
+  right:0;
+  text-align:center;
+  color:#ffd65c;
+  font-size:20px;
+  font-weight:bold;
+  z-index:20;
+  text-shadow:0 2px 5px black;
+}
+
+#jumpButton{
+  position:absolute;
+  right:20px;
+  bottom:25px;
+  width:130px;
+  height:72px;
+  z-index:30;
+
+  border:2px solid #d75cff;
+  border-radius:20px;
+
+  background:linear-gradient(#8b28a5,#42124f);
+
+  color:white;
+  font-size:20px;
+  font-weight:900;
+
+  box-shadow:0 5px 0 #210b29;
+}
+
+#jumpButton:active{
+  transform:translateY(4px);
+  box-shadow:0 1px 0 #210b29;
+}
+
+#countdown{
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  font-size:90px;
+  font-weight:900;
+  color:#fff;
+  text-shadow:0 0 30px #d75cff;
+  background:rgba(0,0,0,.35);
+}
+
+#gameOver{
+  position:absolute;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  background:rgba(0,0,0,.88);
+}
+
+#gameOver h2{
+  margin:0 0 10px;
+  font-size:48px;
+  color:#ff4055;
+}
+
+#finalScore{
+  font-size:23px;
+  margin-bottom:25px;
+}
+
+.restart{
+  padding:16px 25px;
+  border:0;
+  border-radius:14px;
+  background:#8b28a5;
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+}
+
+@media(max-width:600px){
+
+  .characterButton{
+    padding:16px 8px;
+    font-size:16px;
+  }
+
+  .avatar{
+    font-size:50px;
+  }
+
+  #player,
+  #zombie{
+    font-size:58px;
+  }
+
+  #jumpButton{
+    width:120px;
+    height:68px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+
+<div id="menu">
+
+  <h1 class="title">
+    ZOMBIE RUN
+  </h1>
+
+  <div class="subtitle">
+    🧟‍♂️ FUGA DOS ZUMBIS 🧟‍♀️
+  </div>
+
+  <div class="choose">
+    Escolha seu personagem
+  </div>
+
+  <div class="characterChoices">
+
+    <button
+      class="characterButton"
+      onclick="startGame('adrielle')">
+
+      <span class="avatar">🧟‍♀️</span>
+
+      ADRIELLE
+
+    </button>
+
+
+    <button
+      class="characterButton"
+      onclick="startGame('gabriel')">
+
+      <span class="avatar">🧟</span>
+
+      GABRIEL
+
+    </button>
+
+  </div>
+
+</div>
+
+
+
+<div id="game">
+
+  <div id="hud">
+
+    <div class="hudBox">
+      🏆 Pontos:
+      <span id="score">0</span>
+    </div>
+
+    <div class="hudBox">
+      📏
+      <span id="distance">0</span>m
+    </div>
+
+  </div>
+
+
+  <div id="message">
+    PREPARE-SE!
+  </div>
+
+
+  <div id="moon"></div>
+
+  <div id="ground"></div>
+
+
+  <div id="zombie">
+    🧟‍♂️
+  </div>
+
+
+  <div id="player">
+    🧟‍♀️
+  </div>
+
+
+  <button
+    id="jumpButton"
+    onclick="jump()">
+
+    👆 PULAR
+
+  </button>
+
+
+  <div id="countdown">
+    3
+  </div>
+
+
+  <div id="gameOver">
+
+    <h2>
+      💀 PEGOU!
+    </h2>
+
+    <div id="finalScore">
+      Pontos: 0
+    </div>
+
+    <button
+      class="restart"
+      onclick="restartGame()">
+
+      🔥 JOGAR NOVAMENTE
+
+    </button>
+
+  </div>
+
+</div>
+
+
+
+<script>
+
+let playerName="adrielle";
+
+let playerEmoji="🧟‍♀️";
+
+let playerY=0;
+
+let velocityY=0;
+
+let gravity=0.65;
+
+let jumpPower=15;
+
+let jumping=false;
+
+let gameRunning=false;
+
+let score=0;
+
+let distance=0;
+
+/*
+  VELOCIDADE FÁCIL
+*/
+let speed=2.6;
+
+/*
+  O jogo começa sem obstáculos.
+*/
+let obstacleTimer=150;
+
+let zombieDistance=0;
+
+let obstacles=[];
+
+let gameLoop;
+
+
+
+function startGame(name){
+
+  playerName=name;
+
+  if(name==="adrielle"){
+
+    playerEmoji="🧟‍♀️";
+
+  }else{
+
+    playerEmoji="🧟";
+
+  }
+
+  document.getElementById("menu").style.display="none";
+
+  document.getElementById("game").style.display="block";
+
+  document.getElementById("player").textContent=playerEmoji;
+
+  resetGame();
+
+  startCountdown();
+
+}
+
+
+
+function startCountdown(){
+
+  let count=3;
+
+  let countdown=document.getElementById("countdown");
+
+  countdown.style.display="flex";
+
+  countdown.textContent=count;
+
+  document.getElementById("message").textContent=
+    "PREPARE-SE!";
+
+
+  let timer=setInterval(function(){
+
+    count--;
+
+    if(count>0){
+
+      countdown.textContent=count;
+
+    }else{
+
+      clearInterval(timer);
+
+      countdown.style.display="none";
+
+      document.getElementById("message").textContent=
+        "CORRA! 🏃";
+
+      gameRunning=true;
+
+      gameLoop=
+        requestAnimationFrame(updateGame);
+
+    }
+
+  },1000);
+
+}
+
+
+
+function resetGame(){
+
+  score=0;
+
+  distance=0;
+
+  speed=2.6;
+
+  playerY=0;
+
+  velocityY=0;
+
+  jumping=false;
+
+  zombieDistance=0;
+
+  obstacleTimer=150;
+
+  obstacles=[];
+
+  document.getElementById("score").textContent="0";
+
+  document.getElementById("distance").textContent="0";
+
+  document.getElementById("zombie").style.left="1%";
+
+  document.getElementById("player").style.bottom="90px";
+
+  document.getElementById("gameOver").style.display="none";
+
+
+  document
+    .querySelectorAll(".obstacle")
+    .forEach(function(o){
+
+      o.remove();
+
+    });
+
+}
+
+
+
+function jump(){
+
+  if(!gameRunning)return;
+
+  if(jumping)return;
+
+  jumping=true;
+
+  velocityY=jumpPower;
+
+}
+
+
+
+function updateGame(){
+
+  if(!gameRunning)return;
+
+
+  /*
+    FÍSICA DO PULO
+  */
+
+  velocityY-=gravity;
+
+  playerY+=velocityY;
+
+
+  if(playerY<=0){
+
+    playerY=0;
+
+    velocityY=0;
+
+    jumping=false;
+
+  }
+
+
+  document.getElementById("player").style.bottom=
+    (90+playerY)+"px";
+
+
+  /*
+    CRIA OBSTÁCULOS
+  */
+
+  obstacleTimer--;
+
+
+  if(obstacleTimer<=0){
+
+    createObstacle();
+
+    /*
+      Obstáculos bem espaçados.
+    */
+
+    obstacleTimer=
+      150+
+      Math.random()*100;
+
+  }
+
+
+  /*
+    MOVE OBSTÁCULOS
+  */
+
+  for(
+    let i=obstacles.length-1;
+    i>=0;
+    i--
+  ){
+
+    let obstacle=obstacles[i];
+
+    obstacle.x-=speed;
+
+    obstacle.element.style.left=
+      obstacle.x+"px";
+
+
+    if(obstacle.x<-60){
+
+      obstacle.element.remove();
+
+      obstacles.splice(i,1);
+
+      score+=20;
+
+    }
+
+  }
+
+
+  checkCollision();
+
+
+  /*
+    PONTUAÇÃO
+  */
+
+  distance+=0.05;
+
+  score+=0.5;
+
+
+  /*
+    VELOCIDADE AUMENTA MUITO DEVAGAR
+  */
+
+  speed+=0.00015;
+
+
+  document.getElementById("score").textContent=
+    Math.floor(score);
+
+  document.getElementById("distance").textContent=
+    Math.floor(distance);
+
+
+  /*
+    ZUMBI
+  */
+
+  zombieDistance+=0.004;
+
+  let zombieLeft=
+    1+zombieDistance;
+
+
+  if(zombieLeft>13){
+
+    zombieLeft=13;
+
+  }
+
+
+  document.getElementById("zombie").style.left=
+    zombieLeft+"%";
+
+
+  /*
+    SE O ZUMBI CHEGAR MUITO PERTO
+  */
+
+  if(zombieDistance>=12){
+
+    gameOver();
+
+    return;
+
+  }
+
+
+  gameLoop=
+    requestAnimationFrame(updateGame);
+
+}
+
+
+
+function createObstacle(){
+
+  let obstacle=
+    document.createElement("div");
+
+  obstacle.className="obstacle";
+
+  obstacle.style.left=
+    window.innerWidth+"px";
+
+  document
+    .getElementById("game")
+    .appendChild(obstacle);
+
+
+  obstacles.push({
+
+    element:obstacle,
+
+    x:window.innerWidth
+
+  });
+
+}
+
+
+
+function checkCollision(){
+
+  /*
+    POSIÇÃO DO JOGADOR
+  */
+
+  let playerLeft=
+    window.innerWidth*0.18;
+
+  let playerRight=
+    playerLeft+55;
+
+
+  /*
+    ALTURA DO JOGADOR
+  */
+
+  let playerBottom=
+    90+playerY;
+
+  let playerTop=
+    playerBottom+60;
+
+
+  for(let obstacle of obstacles){
+
+    let obstacleLeft=
+      obstacle.x;
+
+    let obstacleRight=
+      obstacle.x+38;
+
+
+    /*
+      Só existe colisão se estiver
+      realmente perto do chão.
+    */
+
+    if(
+
+      playerRight>obstacleLeft &&
+
+      playerLeft<obstacleRight &&
+
+      playerBottom<145 &&
+
+      playerTop>90
+
+    ){
+
+      gameOver();
+
+    }
+
+  }
+
+}
+
+
+
+function gameOver(){
+
+  gameRunning=false;
+
+  cancelAnimationFrame(gameLoop);
+
+
+  document.getElementById("finalScore").textContent=
+
+    "Pontos: "+
+    Math.floor(score)+
+    " | Distância: "+
+    Math.floor(distance)+
+    "m";
+
+
+  document.getElementById("gameOver").style.display=
+    "flex";
+
+}
+
+
+
+function restartGame(){
+
+  resetGame();
+
+  startCountdown();
+
+}
+
+
+
+document.addEventListener(
+  "keydown",
+  function(event){
+
+    if(event.code==="Space"){
+
+      event.preventDefault();
+
+      jump();
+
+    }
+
+  }
+);
+
+
+
+/*
+  Também permite tocar na tela
+  para pular.
+*/
+
+let touchStartY=0;
+
+
+document.addEventListener(
+  "touchstart",
+  function(event){
+
+    touchStartY=
+      event.touches[0].clientY;
+
+  },
+  {passive:true}
+);
+
+
+document.addEventListener(
+  "touchend",
+  function(event){
+
+    let touchEndY=
+      event.changedTouches[0].clientY;
+
+
+    /*
+      Arrastar para cima também pula.
+    */
+
+    if(
+      touchStartY-touchEndY>30
+    ){
+
+      jump();
+
+    }
+
+  },
+  {passive:true}
+);
+
+</script>
+
+</body>
+                              </html>
